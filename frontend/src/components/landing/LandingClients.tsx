@@ -123,7 +123,10 @@ export function LandingClients({
     records.filter((r) => r.kind === kind);
   const clientBrands = fromCms("client");
   const partnerBrands = fromCms("partner");
-  const toBrands = (names: string[]): Brand[] => names.map((name) => ({ name }));
+  // Dashboard client records win, then the home-content rows (with any uploaded logos),
+  // then plain names.
+  const pick = (cms: Brand[], items: Brand[], names: string[]): Brand[] =>
+    cms.length ? cms : items.length ? items : names.map((name) => ({ name }));
 
   return (
     <section id="clients" className="relative overflow-hidden bg-surface py-20 sm:py-28">
@@ -155,8 +158,8 @@ export function LandingClients({
         </div>
 
         <div className="space-y-8">
-          <LogoRow label={clients.clientsLabel} brands={clientBrands.length ? clientBrands : toBrands(clients.clients)} tone="ink" />
-          <LogoRow label={clients.partnersLabel} brands={partnerBrands.length ? partnerBrands : toBrands(clients.partners)} tone="sage" />
+          <LogoRow label={clients.clientsLabel} brands={pick(clientBrands, clients.clientItems, clients.clients)} tone="ink" />
+          <LogoRow label={clients.partnersLabel} brands={pick(partnerBrands, clients.partnerItems, clients.partners)} tone="sage" />
         </div>
       </Container>
     </section>
