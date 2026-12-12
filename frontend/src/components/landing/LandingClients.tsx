@@ -55,19 +55,21 @@ function LogoTile({ brand, tone }: { brand: Brand; tone: "ink" | "sage" }) {
   const { name, logo, website } = brand;
   const long = name.length > 14;
   const latin = /^[\x20-\x7E]+$/.test(name);
-  const inner = logo ? (
-    <Image
-      src={logo}
-      alt={name}
-      width={160}
-      height={64}
-      sizes="160px"
-      className="max-h-14 w-auto max-w-full object-contain"
-    />
-  ) : (
+  const inner = (
     <>
-      <span className="shrink-0">
-        {MARKS[name] ?? <span className="text-2xl font-black leading-none">{name.charAt(0)}</span>}
+      <span className="flex shrink-0 items-center justify-center">
+        {logo ? (
+          <Image
+            src={logo}
+            alt=""
+            width={96}
+            height={48}
+            sizes="96px"
+            className="h-12 w-auto max-w-20 rounded-md object-contain"
+          />
+        ) : (
+          (MARKS[name] ?? <span className="text-2xl font-black leading-none">{name.charAt(0)}</span>)
+        )}
       </span>
       <span
         className={cn(
