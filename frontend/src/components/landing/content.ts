@@ -66,6 +66,9 @@ export interface LandingContent {
     clients: string[];
     partnersLabel: string;
     partners: string[];
+    /** Same rows with their uploaded logos (from the dashboard); empty means names only. */
+    clientItems: { name: string; logo: string | null }[];
+    partnerItems: { name: string; logo: string | null }[];
   };
   founders: {
     label: string;
@@ -275,6 +278,8 @@ const ar: LandingContent = {
     clients: ["NOVA", "ORBIT", "VERTEX", "ATLAS", "PULSE", "NEXA"],
     partnersLabel: "هوية متكاملة — شعارات تجريبية قابلة للاستبدال",
     partners: ["FORMA", "LUMEN", "MOTION", "ARC", "KINETIC", "TERRA"],
+    clientItems: [],
+    partnerItems: [],
   },
   founders: {
     label: "FOUNDERS",
@@ -501,6 +506,8 @@ const en: LandingContent = {
     clients: ["NOVA", "ORBIT", "VERTEX", "ATLAS", "PULSE", "NEXA"],
     partnersLabel: "Complete identities — sample logos, ready to replace",
     partners: ["FORMA", "LUMEN", "MOTION", "ARC", "KINETIC", "TERRA"],
+    clientItems: [],
+    partnerItems: [],
   },
   founders: {
     label: "FOUNDERS",
