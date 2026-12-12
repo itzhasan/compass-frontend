@@ -27,6 +27,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const loc = locale as Locale;
   const edited = await api.homeContent(loc).catch(() => null);
   const c = mergeLandingContent(getLandingContent(loc), edited);
+  const clientRecords = await api.clients(loc).catch(() => []);
 
   return (
     <div data-theme="dark" className="bg-bg text-fg">
@@ -37,7 +38,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <LandingServices services={c.services} />
       <LandingSectors sectors={c.sectors} />
       <LandingTeam team={c.team} />
-      <LandingClients clients={c.clients} />
+      <LandingClients clients={c.clients} records={clientRecords} />
       <LandingFounders founders={c.founders} />
       <LandingPartnership partnership={c.partnership} />
       <LandingContact contact={c.contact} brand={locale === "ar" ? "البوصلة" : "Compass"} />
