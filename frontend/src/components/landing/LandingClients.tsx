@@ -57,15 +57,15 @@ function LogoTile({ brand, tone }: { brand: Brand; tone: "ink" | "sage" }) {
   const latin = /^[\x20-\x7E]+$/.test(name);
   const inner = (
     <>
-      <span className="flex shrink-0 items-center justify-center">
+      <span className={cn("flex shrink-0 items-center justify-center", logo && "max-w-full")}>
         {logo ? (
           <Image
             src={logo}
             alt=""
-            width={96}
-            height={48}
-            sizes="96px"
-            className="h-12 w-auto max-w-20 rounded-md object-contain"
+            width={160}
+            height={56}
+            sizes="160px"
+            className="h-12 w-auto max-w-full rounded-md object-contain sm:h-14"
           />
         ) : (
           (MARKS[name] ?? <span className="text-2xl font-black leading-none">{name.charAt(0)}</span>)
@@ -73,8 +73,9 @@ function LogoTile({ brand, tone }: { brand: Brand; tone: "ink" | "sage" }) {
       </span>
       <span
         className={cn(
-          "line-clamp-3 min-w-0 break-words font-sans font-bold leading-tight",
-          long ? "text-sm" : "text-base", latin && !long && "tracking-[0.08em]",
+          "min-w-0 break-words font-sans font-bold leading-tight",
+          logo ? "line-clamp-2 text-xs sm:text-sm" : cn("line-clamp-3", long ? "text-sm" : "text-base"),
+          latin && !long && "tracking-[0.08em]",
         )}
       >
         {name}
@@ -82,7 +83,9 @@ function LogoTile({ brand, tone }: { brand: Brand; tone: "ink" | "sage" }) {
     </>
   );
   const className = cn(
-    "flex h-full min-h-24 items-center justify-center gap-3 rounded-[var(--radius-sm)] bg-bg/70 px-4 py-4 text-center transition-colors hover:bg-bg",
+    "flex h-full min-h-24 items-center justify-center rounded-[var(--radius-sm)] bg-bg/70 px-4 py-4 text-center transition-colors hover:bg-bg",
+    // With a logo: logo on top, name underneath, so wide logos never squeeze the name.
+    logo ? "flex-col gap-2" : "gap-3",
     tone === "ink" ? "text-primary" : "text-[#5f786d] dark:text-[#9db5aa]",
   );
 
