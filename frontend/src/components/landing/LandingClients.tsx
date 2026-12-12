@@ -1,4 +1,5 @@
 import { Activity, Box, ChevronsRight, Orbit, Sparkle, X } from "lucide-react";
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { CompassLogo } from "@/components/ui/CompassLogo";
@@ -48,28 +49,60 @@ const MARKS: Record<string, ReactNode> = {
   ),
 };
 
-function LogoTile({ name, tone }: { name: string; tone: "ink" | "sage" }) {
-  return (
-    <div
-      className={cn(
-        "flex h-20 items-center justify-center gap-3 rounded-[var(--radius-sm)] bg-bg/70 px-4 transition-colors hover:bg-bg",
-        tone === "ink" ? "text-primary" : "text-[#5f786d] dark:text-[#9db5aa]",
-      )}
-      dir="ltr"
-    >
-      {MARKS[name] ?? <span className="text-2xl font-black">{name.charAt(0)}</span>}
-      <span className="font-sans text-lg font-bold tracking-[0.12em]">{name}</span>
+export type Brand = { name: string; logo?: string | null; website?: string | null };
+
+function LogoTile({ brand, tone }: { brand: Brand; tone: "ink" | "sage" }) {
+  const { name, logo, website } = brand;
+  const long = name.length > 14;
+  const latin = /^[\x20-\x7E]+$/.test(name);
+  const inner = logo ? (
+    <Image
+      src={logo}
+      alt={name}
+      width={160}
+      height={64}
+      sizes="160px"
+      className="max-h-14 w-auto max-w-full object-contain"
+    />
+  ) : (
+    <>
+      <span className="shrink-0">
+        {MARKS[name] ?? <span className="text-2xl font-black leading-none">{name.charAt(0)}</span>}
+      </span>
+      <span
+        className={cn(
+          "line-clamp-3 min-w-0 break-words font-sans font-bold leading-tight",
+          long ? "text-sm" : "text-base", latin && !long && "tracking-[0.08em]",
+        )}
+      >
+        {name}
+      </span>
+    </>
+  );
+  const className = cn(
+    "flex h-full min-h-24 items-center justify-center gap-3 rounded-[var(--radius-sm)] bg-bg/70 px-4 py-4 text-center transition-colors hover:bg-bg",
+    tone === "ink" ? "text-primary" : "text-[#5f786d] dark:text-[#9db5aa]",
+  );
+
+  return website ? (
+    <a href={website} target="_blank" rel="noopener noreferrer" title={name} className={className} dir={latin ? "ltr" : "rtl"}>
+      {inner}
+    </a>
+  ) : (
+    <div className={className} title={name} dir={latin ? "ltr" : "rtl"}>
+      {inner}
     </div>
   );
 }
 
-function LogoRow({ label, names, tone }: { label: string; names: string[]; tone: "ink" | "sage" }) {
+function LogoRow({ label, brands, tone }: { label: string; brands: Brand[]; tone: "ink" | "sage" }) {
+  if (brands.length === 0) return null;
   return (
     <div className="reveal">
       <p className="mb-3 text-end text-xs text-muted">{label}</p>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        {names.map((name) => (
-          <LogoTile key={name} name={name} tone={tone} />
+      <div className="grid auto-rows-fr grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {brands.map((brand) => (
+          <LogoTile key={brand.name} brand={brand} tone={tone} />
         ))}
       </div>
     </div>
@@ -78,7 +111,20 @@ function LogoRow({ label, names, tone }: { label: string; names: string[]; tone:
 
 /** Clients & partners — intro, official-partner badge, three stats and two rows of
  * sample brand logos. */
-export function LandingClients({ clients }: { clients: LandingContent["clients"] }) {
+export function LandingClients({
+  clients,
+  records = [],
+}: {
+  clients: LandingContent["clients"];
+  /** Approved clients/partners from the dashboard; when present they replace the text-only names. */
+  records?: (Brand & { kind: string })[];
+}) {
+  const fromCms = (kind: string) =>
+    records.filter((r) => r.kind === kind);
+  const clientBrands = fromCms("client");
+  const partnerBrands = fromCms("partner");
+  const toBrands = (names: string[]): Brand[] => names.map((name) => ({ name }));
+
   return (
     <section id="clients" className="relative overflow-hidden bg-surface py-20 sm:py-28">
       <Container>
@@ -109,8 +155,8 @@ export function LandingClients({ clients }: { clients: LandingContent["clients"]
         </div>
 
         <div className="space-y-8">
-          <LogoRow label={clients.clientsLabel} names={clients.clients} tone="ink" />
-          <LogoRow label={clients.partnersLabel} names={clients.partners} tone="sage" />
+          <LogoRow label={clients.clientsLabel} brands={clientBrands.length ? clientBrands : toBrands(clients.clients)} tone="ink" />
+          <LogoRow label={clients.partnersLabel} brands={partnerBrands.length ? partnerBrands : toBrands(clients.partners)} tone="sage" />
         </div>
       </Container>
     </section>
