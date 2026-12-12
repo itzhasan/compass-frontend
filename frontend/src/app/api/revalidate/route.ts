@@ -6,7 +6,6 @@ import { NextResponse } from "next/server";
 import { env } from "@/env";
 
 /**
- * nk
  * Cache-revalidation webhook target. Laravel POSTs { tags: [...] } with an
  * X-Signature: HMAC-SHA256(body, REVALIDATE_SECRET) header on publish/update/unpublish.
  * We verify the signature in constant time, then revalidate each tag.
@@ -35,8 +34,9 @@ export async function POST(request: Request) {
   }
 
   for (const tag of tags as string[]) {
-    // Next 16 requires a cacheLife profile; "max" expires the tag immediately.
-    revalidateTag(tag, "max");
+    // { expire: 0 } drops the cached data now, so the very next visit fetches fresh
+    // content. ("max" would keep serving the old page once more while refreshing.)
+    revalidateTag(tag, { expire: 0 });
   }
 
   return NextResponse.json({ revalidated: true, tags });
